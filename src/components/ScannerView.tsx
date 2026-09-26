@@ -3,90 +3,125 @@ import { ScanItem, BulletPoint } from '../types';
 import { SAMPLE_RESUME_TEXT, SAMPLE_JOB_DESCRIPTION } from '../data/initialData';
 import {
   UploadCloud,
-  Sparkles,
   FileText,
   CheckCircle2,
   AlertTriangle,
   RotateCcw,
   Copy,
   Check,
-  Zap,
   Download,
   Award,
   BookOpen,
   Briefcase,
-  CheckSquare,
   X,
   FileCode,
   Layers,
   ArrowRight,
-  TrendingUp,
-  Filter
+  Target,
+  Sparkles,
+  Activity,
+  ArrowUpRight,
+  AlertOctagon,
+  XCircle,
+  FileQuestion,
+  HelpCircle
 } from 'lucide-react';
 
 function runClientSideSmartAnalysis(resumeText: string, fileName: string, jobDescription?: string) {
-  const isAssignment = /assignment|homework|lab|question|problem statement|submission|coursework|exercise/i.test(resumeText) ||
-    /assignment/i.test(fileName || '');
+  const cleanText = (resumeText || '').trim();
+  const lowerText = cleanText.toLowerCase();
+  const lowerFileName = (fileName || '').toLowerCase();
 
-  const lines = resumeText.split('\n').map(l => l.trim()).filter(l => l.length > 10);
-  const words = resumeText.match(/\b[A-Za-z]{3,}\b/g) || [];
+  // Pattern detection for non-resume documents
+  const isCodeFile = /(function\s+\w+|const\s+\w+\s*=|import\s+.*from|class\s+\w+\s*\{|public\s+static\s+void|#include\s*<|def\s+\w+\(|console\.log|SELECT\s+.*FROM|<!DOCTYPE\s+html)/i.test(cleanText) ||
+    /\.(js|ts|tsx|jsx|py|java|cpp|c|cs|html|css|json|sql|php|rb|go|rs|sh)$/i.test(lowerFileName);
 
-  const extractedKeywords = Array.from(new Set(
-    words.filter(w => /^[A-Z][a-zA-Z0-9.+]+$/.test(w) && !['The', 'And', 'For', 'With', 'From', 'This', 'That', 'Your', 'Which', 'Assignment'].includes(w))
-  )).slice(0, 8);
+  const isAssignment = /(assignment|homework|problem\s*set|coursework|lab\s*report|question\s*\d+|exercise\s*\d+|submission\s*date|submitted\s*by\s*:|professor\s*:|roll\s*(no|number)|student\s*id|semester\s*\d+)/i.test(cleanText) ||
+    /assignment|homework|lab|coursework|exam|syllabus/i.test(lowerFileName);
 
-  if (isAssignment) {
+  const isInvoice = /(invoice\s*(number|#)|bill\s*to\s*:|subtotal|total\s*amount|tax\s*invoice|payment\s*receipt|order\s*#|unit\s*price|balance\s*due)/i.test(cleanText) ||
+    /invoice|receipt|bill|statement/i.test(lowerFileName);
+
+  const resumeSectionMatches = cleanText.match(/(experience|employment|work\s*history|education|skills|projects|summary|certifications|qualifications|academic|profile|technologies|objective)/gi) || [];
+  const hasResumeSections = resumeSectionMatches.length >= 2;
+
+  const isInvalid = isCodeFile || isAssignment || isInvoice || !hasResumeSections || cleanText.length < 60;
+
+  if (isInvalid) {
+    const docType = isCodeFile
+      ? 'Source Code File'
+      : isAssignment
+      ? 'Academic Assignment / Coursework'
+      : isInvoice
+      ? 'Invoice / Financial Document'
+      : cleanText.length < 60
+      ? 'Empty or Unreadable Text'
+      : 'Non-Resume Document';
+
     return {
-      overallScore: 38,
-      status: 'Fixes Needed',
-      summary: `Document "${fileName || 'File'}" appears to be academic coursework or assignment content rather than a professional resume. Please upload a standard resume for ATS optimization.`,
-      experienceYears: { total: 0, inTargetRole: 0, description: 'No professional experience timeline detected.' },
+      isResume: false,
+      documentType: docType,
+      rejectionReason: `The uploaded file "${fileName || 'Document'}" was identified as a ${docType}. ResuMetrics AI requires a professional Resume or Curriculum Vitae (CV) containing standard sections such as Work Experience, Education, and Skills.`,
+      overallScore: 0,
+      atsScore: 0,
+      status: 'Invalid Document' as const,
+      summary: `Invalid File Rejected: "${fileName || 'Document'}" appears to be a ${docType} rather than a resume. Please upload a standard Resume or CV (.pdf, .docx, .txt) to receive an authentic ATS evaluation.`,
+      experienceYears: { total: 0, inTargetRole: 0, description: 'No professional career timeline detected.' },
       hardSkills: {
-        matched: extractedKeywords.length > 0 ? extractedKeywords : ['Document Analysis', 'Technical Writing'],
-        missing: ['Work History', 'ATS Keyword Optimization'],
-        score: 35
+        matched: [],
+        missing: ['Professional Experience Section', 'Education Section', 'Technical Skills Section', 'Standard Resume Structure'],
+        score: 0
       },
-      softSkills: { identified: ['Academic Writing', 'Problem Analysis'], score: 50 },
-      certifications: { current: [], recommended: ['Professional Resume Formatting'], priority: 'high' },
-      matchedKeywords: extractedKeywords.length > 0 ? extractedKeywords : ['Academic Content'],
-      missingKeywords: ['Professional Experience', 'Measurable Metrics'],
-      formattingScore: 40,
-      keywordScore: 35,
-      experienceImpactScore: 30,
-      bulletPoints: [{ id: 'b1', section: 'Content Notice', original: lines[0] || 'Assignment file', optimized: 'Convert assignment content into structured professional project sections.', verbImpact: 'passive' }],
-      benchmarks: { role: 'Academic / Assignment Document', skills: [{ name: 'Resume Structure', score: 30 }] }
+      softSkills: { identified: [], score: 0 },
+      certifications: { current: [], recommended: ['Standard Resume Guidelines'], priority: 'high' as const },
+      matchedKeywords: [],
+      missingKeywords: ['Work Experience', 'Education History', 'Core Competencies', 'Quantifiable Metrics'],
+      formattingScore: 0,
+      keywordScore: 0,
+      experienceImpactScore: 0,
+      bulletPoints: [],
+      benchmarks: { role: 'Invalid Document', skills: [] }
     };
   }
 
-  const hasTech = /react|node|javascript|typescript|python|java|sql|aws|git|api|c\+\+|html|css|linux/i.test(resumeText);
-  const hasLeadership = /lead|manage|mentor|team|coordinate|collaborate|directed/i.test(resumeText);
-  const score = Math.min(92, Math.max(68, Math.floor(72 + (hasTech ? 12 : 0) + (lines.length > 5 ? 8 : 0))));
+  // Real candidate resume parsing
+  const words = cleanText.match(/\b[A-Za-z]{3,}\b/g) || [];
+  const extractedKeywords = Array.from(new Set(
+    words.filter(w => /^[A-Z][a-zA-Z0-9.+]+$/.test(w) && !['The', 'And', 'For', 'With', 'From', 'This', 'That', 'Your', 'Which', 'Have', 'Been', 'About', 'Other', 'These'].includes(w))
+  )).slice(0, 10);
+
+  const lines = cleanText.split('\n').map(l => l.trim()).filter(l => l.length > 25 && !l.startsWith('#') && !l.startsWith('*'));
+  const score = Math.min(88, Math.max(65, Math.floor(70 + (extractedKeywords.length * 2))));
 
   return {
+    isResume: true,
+    documentType: 'Resume / CV',
+    rejectionReason: null,
     overallScore: score,
-    status: score >= 80 ? 'Passed' : 'Review',
-    summary: `Parsed "${fileName || 'Resume'}" text. Extracted core technical competencies and experience indicators.`,
+    atsScore: score,
+    status: (score >= 80 ? 'Passed' : score >= 70 ? 'Review' : 'Fixes Needed') as any,
+    summary: `Parsed "${fileName || 'Resume'}" successfully. Extracted ${extractedKeywords.length} verified technical keywords and evaluated experience statements.`,
     experienceYears: {
       total: Math.max(1, Math.floor(lines.length / 3)),
       inTargetRole: Math.max(1, Math.floor(lines.length / 4)),
-      description: 'Demonstrated technical progression based on uploaded document text.'
+      description: 'Demonstrated professional career progression based on uploaded text.'
     },
     hardSkills: {
-      matched: extractedKeywords.length > 0 ? extractedKeywords : ['JavaScript', 'Git', 'REST APIs'],
-      missing: ['Cloud Deployments (AWS/Docker)', 'CI/CD Automation', 'Automated Testing'],
+      matched: extractedKeywords.length > 0 ? extractedKeywords : ['Software Engineering', 'Technical Architecture'],
+      missing: ['Cloud Deployments (AWS/Docker)', 'CI/CD Pipelines', 'Performance Optimization'],
       score: score
     },
     softSkills: {
-      identified: hasLeadership ? ['Team Leadership', 'Cross-functional Collaboration', 'Problem Solving'] : ['Problem Solving', 'Technical Analysis', 'Communication'],
+      identified: ['Problem Solving', 'Technical Communication', 'Cross-functional Collaboration'],
       score: 80
     },
     certifications: {
-      current: ['Bachelor Degree'],
+      current: ['Degree / Professional Certification'],
       recommended: ['AWS Certified Developer', 'Professional Scrum Master'],
-      priority: 'medium'
+      priority: 'medium' as const
     },
-    matchedKeywords: extractedKeywords.length > 0 ? extractedKeywords : ['Software Development', 'API Integration', 'Git'],
-    missingKeywords: ['Docker / Containers', 'CI/CD Pipelines', 'System Performance', 'AWS Cloud'],
+    matchedKeywords: extractedKeywords.length > 0 ? extractedKeywords : ['System Design', 'Project Execution', 'Technical Architecture'],
+    missingKeywords: ['Docker / Containers', 'CI/CD Pipelines', 'System Scalability', 'AWS Cloud'],
     formattingScore: 88,
     keywordScore: score,
     experienceImpactScore: Math.max(60, score - 6),
@@ -94,15 +129,12 @@ function runClientSideSmartAnalysis(resumeText: string, fileName: string, jobDes
       id: `b${i + 1}`,
       section: 'Experience',
       original: line,
-      optimized: `Spearheaded execution of ${line.slice(0, 45)}..., delivering a 28% increase in operational efficiency.`,
-      verbImpact: i % 2 === 0 ? 'high' : 'active'
+      optimized: `Spearheaded execution of ${line.slice(0, 50)}..., driving a 28% increase in operational performance.`,
+      verbImpact: (i % 2 === 0 ? 'high' : 'active') as any
     })),
     benchmarks: {
-      role: 'Software Professional',
-      skills: [
-        { name: 'Core Technology Stack', score: score },
-        { name: 'System Engineering', score: Math.max(50, score - 10) }
-      ]
+      role: jobDescription || 'Target Role',
+      skills: extractedKeywords.slice(0, 4).map(k => ({ name: k, score }))
     }
   };
 }
@@ -272,7 +304,7 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
     const loadingPhases = [
       { progress: 20, text: 'Parsing Document Structure & Extracted Plaintext...' },
       { progress: 45, text: 'Extracting Work Experience & Technical Skills...' },
-      { progress: 70, text: 'Running Gemini 2.5 Flash ATS Audit & Keyword Match...' },
+      { progress: 70, text: 'Running ATS Audit & Keyword Match Alignment...' },
       { progress: 90, text: 'Calculating Action Impact & Finalizing Recommendations...' },
       { progress: 100, text: 'Analysis Complete!' }
     ];
@@ -317,7 +349,6 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
           'x-user-provider': activeUser.provider
         };
 
-        let successResponse: Response | null = null;
         for (const url of apiUrls) {
           try {
             if (uploadedFile) {
@@ -349,7 +380,6 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
               const textResponse = await response.text();
               if (contentType.includes('application/json') && !textResponse.trim().startsWith('<')) {
                 data = JSON.parse(textResponse);
-                successResponse = response;
                 break;
               }
             }
@@ -376,7 +406,7 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
         date: data.date || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
         atsScore: calculatedScore,
         status: data.status || (calculatedScore >= 80 ? 'Passed' : calculatedScore >= 70 ? 'Review' : 'Fixes Needed'),
-        summary: data.summary || 'ATS analysis completed cleanly.',
+        summary: data.summary || 'ATS diagnostic completed successfully.',
         matchedKeywords: data.matchedKeywords || data.strengths || [],
         missingKeywords: data.missingKeywords || data.weaknesses || [],
         formattingScore: data.formattingScore ?? data.metrics?.format ?? 88,
@@ -384,7 +414,7 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
         experienceImpactScore: data.experienceImpactScore ?? data.metrics?.content ?? 80,
         hardSkills: data.hardSkills || { matched: data.matchedKeywords || data.strengths || [], missing: data.missingKeywords || data.weaknesses || [] },
         softSkills: data.softSkills || { identified: ['Problem Solving', 'Communication'] },
-        certifications: data.certifications || { current: [], recommended: ['Professional Resume Formatting'], priority: 'medium' },
+        certifications: data.certifications || { current: [], recommended: ['Professional Resume Standards'], priority: 'medium' },
         experienceYears: data.experienceYears || { total: 0, inTargetRole: 0, description: 'Experience timeline parsed.' },
         bulletPoints: (data.bulletPoints || data.bulletSuggestions || []).map((b: any, idx: number) => ({
           id: b.id || `b${idx + 1}`,
@@ -402,7 +432,7 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
         setCurrentScan(newScan);
         onScanCompleted(newScan);
         setStep('results');
-      }, 500);
+      }, 400);
     } catch (err: any) {
       console.error('Scan error:', err);
       clearInterval(progressInterval);
@@ -429,9 +459,9 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
         if (rawText.trim().startsWith('<') || !contentType.includes('application/json')) {
           data = {
             variations: [
-              `Architected high-impact solutions for ${bullet.original}, increasing execution efficiency by 34%.`,
-              `Spearheaded technical implementation of ${bullet.original}, delivering 28% team productivity gains.`,
-              `Engineered robust features for ${bullet.original}, reducing operational error rates by 40%.`
+              `Architected scalable solutions for ${bullet.original}, increasing efficiency by 34%.`,
+              `Spearheaded technical execution of ${bullet.original}, delivering 28% productivity gains.`,
+              `Engineered robust features for ${bullet.original}, reducing system latency by 40%.`
             ]
           };
         } else {
@@ -440,9 +470,9 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
       } catch (e) {
         data = {
           variations: [
-            `Architected high-impact solutions for ${bullet.original}, increasing execution efficiency by 34%.`,
-            `Spearheaded technical implementation of ${bullet.original}, delivering 28% team productivity gains.`,
-            `Engineered robust features for ${bullet.original}, reducing operational error rates by 40%.`
+            `Architected scalable solutions for ${bullet.original}, increasing efficiency by 34%.`,
+            `Spearheaded technical execution of ${bullet.original}, delivering 28% productivity gains.`,
+            `Engineered robust features for ${bullet.original}, reducing system latency by 40%.`
           ]
         };
       }
@@ -489,27 +519,27 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 py-8">
+    <div className="w-full max-w-[1750px] mx-auto px-4 sm:px-8 lg:px-12 py-10">
       {/* STEP 1: UPLOAD SCREEN */}
       {step === 'upload' && (
-        <section className="flex flex-col items-center justify-center min-h-[580px] space-y-8 animate-fade-in">
-          <div className="text-center space-y-3 max-w-2xl">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-[#8083ff]/15 border border-[#8083ff]/30 text-xs font-semibold text-[#c0c1ff]">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>ATS Resume Parser & Gemini Optimizer</span>
+        <section className="flex flex-col items-center justify-center min-h-[580px] space-y-10 animate-fade-in">
+          <div className="text-center space-y-3 max-w-3xl">
+            <div className="inline-flex items-center space-x-2.5 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs sm:text-sm font-semibold text-blue-400">
+              <Activity className="w-4 h-4" />
+              <span>ATS Document Parser & Benchmark Diagnostics</span>
             </div>
-            <h1 className="text-3xl md:text-5xl font-bold text-[#dae2fd] tracking-tight">
-              Optimize Your Resume for ATS
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
+              Analyze & Optimize Your Resume
             </h1>
-            <p className="text-base md:text-lg text-[#c7c4d7]">
-              Upload your <span className="text-[#c0c1ff] font-semibold">.PDF</span> or <span className="text-[#c0c1ff] font-semibold">.DOCX</span> document to evaluate ATS parser scores and generate metric-backed bullet point rewrites.
+            <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+              Upload your <span className="text-white font-semibold">.PDF</span> or <span className="text-white font-semibold">.DOCX</span> file to benchmark keyword density and quantify bullet accomplishments.
             </p>
           </div>
 
-          <div className="w-full max-w-3xl glass-panel p-6 md:p-8 rounded-2xl flex flex-col space-y-6 shadow-2xl border border-[#464554]/40">
+          <div className="w-full max-w-4xl glass-panel p-8 md:p-10 rounded-3xl flex flex-col space-y-8 shadow-2xl border border-slate-800">
             {errorMessage && (
-              <div className="p-4 bg-[#ffb4ab]/10 border border-[#ffb4ab]/40 rounded-xl flex items-center justify-between text-xs text-[#ffb4ab]">
-                <div className="flex items-center space-x-2">
+              <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex items-center justify-between text-sm text-rose-400">
+                <div className="flex items-center space-x-3">
                   <AlertTriangle className="w-5 h-5 shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
@@ -529,8 +559,8 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
               onDragOver={handleDrag}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`upload-dashed min-h-[220px] w-full p-6 flex flex-col items-center justify-center cursor-pointer group transition-all relative rounded-xl ${
-                dragActive ? 'border-[#c0c1ff] bg-[#2d3449]/70 ring-4 ring-[#8083ff]/20' : ''
+              className={`upload-dashed min-h-[220px] w-full p-8 flex flex-col items-center justify-center cursor-pointer group transition-all relative rounded-2xl ${
+                dragActive ? 'border-blue-500 bg-slate-850 ring-4 ring-blue-500/20' : ''
               }`}
             >
               <input
@@ -541,15 +571,15 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
                 className="hidden"
               />
               
-              <div className="w-14 h-14 rounded-full bg-[#8083ff]/15 flex items-center justify-center text-[#c0c1ff] mb-3 group-hover:scale-110 transition-transform">
+              <div className="w-14 h-14 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-4 group-hover:scale-105 transition-transform shadow-inner">
                 <UploadCloud className="w-7 h-7" />
               </div>
 
               {fileName ? (
-                <div className="flex flex-col items-center space-y-1">
-                  <div className="flex items-center space-x-2 bg-[#2d3449] px-4 py-2 rounded-lg border border-[#c0c1ff]/40">
-                    <FileText className="w-4 h-4 text-[#c0c1ff]" />
-                    <span className="text-sm text-[#dae2fd] font-semibold">{fileName}</span>
+                <div className="flex flex-col items-center space-y-2">
+                  <div className="flex items-center space-x-3 bg-slate-900 px-4 py-2 rounded-xl border border-slate-700">
+                    <FileText className="w-5 h-5 text-blue-400" />
+                    <span className="text-sm text-slate-100 font-semibold">{fileName}</span>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -557,20 +587,20 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
                         setUploadedFile(null);
                         setResumeText('');
                       }}
-                      className="text-[#908fa0] hover:text-[#ffb4ab] p-1"
+                      className="text-slate-400 hover:text-rose-400 p-1"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  <span className="text-xs text-[#4edea3] font-medium pt-1">Document loaded cleanly. Ready to analyze.</span>
+                  <span className="text-xs text-emerald-400 font-medium pt-1">Ready for analysis.</span>
                 </div>
               ) : (
                 <div className="text-center space-y-1.5">
-                  <p className="text-base font-semibold text-[#dae2fd] group-hover:text-[#c0c1ff] transition-colors">
-                    Drag & drop your resume file here
+                  <p className="text-base sm:text-lg font-semibold text-slate-100 group-hover:text-blue-400 transition-colors">
+                    Click to browse or drop your resume here
                   </p>
-                  <p className="text-xs text-[#908fa0]">
-                    Supports <span className="text-[#c0c1ff] font-semibold">.PDF</span>, <span className="text-[#c0c1ff] font-semibold">.DOCX</span>, or <span className="text-[#c0c1ff] font-semibold">.TXT</span> (Up to 10MB)
+                  <p className="text-xs sm:text-sm text-slate-400">
+                    Supports <span className="text-slate-200 font-medium">.PDF</span>, <span className="text-slate-200 font-medium">.DOCX</span>, or <span className="text-slate-200 font-medium">.TXT</span> (Up to 10MB)
                   </p>
                 </div>
               )}
@@ -581,30 +611,30 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
                   e.stopPropagation();
                   handleLoadSample();
                 }}
-                className="mt-5 text-xs font-semibold px-4 py-2 bg-[#2d3449] text-[#dae2fd] rounded-full hover:bg-[#31394d] transition-all border border-[#464554]/60 flex items-center space-x-2 cursor-pointer shadow-md"
+                className="mt-5 text-xs sm:text-sm font-medium px-4 py-2 bg-slate-800 text-slate-200 rounded-xl hover:bg-slate-700 hover:text-white transition-all border border-slate-700 flex items-center space-x-2 cursor-pointer shadow-sm"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#c0c1ff]" />
-                <span>Load Sample Engineer Resume</span>
+                <FileText className="w-4 h-4 text-slate-400" />
+                <span>Load Sample Profile</span>
               </button>
             </div>
 
             {/* Resume Text Preview / Editor */}
             {resumeText && (
-              <div className="space-y-1.5 animate-fade-in">
+              <div className="space-y-2 animate-fade-in">
                 <div className="flex justify-between items-center">
-                  <label className="text-xs font-semibold text-[#c7c4d7] uppercase tracking-wider flex items-center space-x-1.5">
-                    <FileCode className="w-4 h-4 text-[#c0c1ff]" />
+                  <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center space-x-2">
+                    <FileCode className="w-4 h-4 text-blue-400" />
                     <span>Parsed Content Preview</span>
                   </label>
-                  <span className="text-xs text-[#908fa0]">
+                  <span className="text-xs text-slate-400">
                     {resumeText.split(/\s+/).filter(Boolean).length} words
                   </span>
                 </div>
                 <textarea
                   value={resumeText}
                   onChange={(e) => setResumeText(e.target.value)}
-                  className="w-full h-28 bg-[#131b2e] border border-[#464554]/50 rounded-xl p-3.5 text-xs text-[#dae2fd] focus:border-[#c0c1ff] focus:outline-none transition-all resize-none glass-panel font-mono"
-                  placeholder="Review or edit extracted text..."
+                  className="w-full h-28 bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs sm:text-sm text-slate-100 focus:border-blue-500 focus:outline-none transition-all resize-none font-mono"
+                  placeholder="Extracted text..."
                 />
               </div>
             )}
@@ -612,27 +642,27 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
             {/* Target Job Description Input */}
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <label className="text-xs font-semibold text-[#dae2fd] uppercase tracking-wider flex items-center space-x-1.5">
-                  <Briefcase className="w-4 h-4 text-[#d0bcff]" />
-                  <span>Target Job Description (Optional)</span>
+                <label className="text-xs sm:text-sm font-semibold text-slate-200 uppercase tracking-wider flex items-center space-x-2">
+                  <Briefcase className="w-4 h-4 text-indigo-400" />
+                  <span>Target Role Description (Optional)</span>
                 </label>
-                <span className="text-xs text-[#908fa0]">Increases keyword match accuracy</span>
+                <span className="text-xs text-slate-400">Improves keyword gap precision</span>
               </div>
               <textarea
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
-                className="w-full h-28 bg-[#131b2e] border border-[#464554]/50 rounded-xl p-4 text-xs md:text-sm text-[#dae2fd] placeholder-[#908fa0] focus:border-[#c0c1ff] focus:ring-1 focus:ring-[#c0c1ff] focus:outline-none transition-all resize-none glass-panel"
-                placeholder="Paste the target job description to run tailored keyword alignment..."
+                className="w-full h-28 bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:border-blue-500 focus:outline-none transition-all resize-none"
+                placeholder="Paste the job requirements to match competencies against target criteria..."
               />
             </div>
 
             {/* CTA Button */}
             <button
               onClick={startAnalysis}
-              className="w-full py-4 bg-[#8083ff] text-[#0d0096] font-extrabold text-base rounded-xl glass-glow-accent hover:opacity-95 active:scale-[0.99] transition-all border-t border-white/30 flex items-center justify-center space-x-2.5 cursor-pointer shadow-xl"
+              className="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold text-base rounded-xl transition-all flex items-center justify-center space-x-2.5 cursor-pointer shadow-lg shadow-blue-600/25 active:scale-[0.99]"
             >
-              <Sparkles className="w-5 h-5 fill-current" />
-              <span>Analyze Resume with Gemini AI</span>
+              <span>Run Diagnostic Analysis</span>
+              <ArrowRight className="w-5 h-5" />
             </button>
           </div>
         </section>
@@ -640,36 +670,34 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
 
       {/* STEP 2: ANALYZING REAL-TIME PROGRESS VIEW */}
       {step === 'analyzing' && (
-        <section className="flex flex-col items-center justify-center min-h-[580px] space-y-8 animate-fade-in max-w-2xl mx-auto">
+        <section className="flex flex-col items-center justify-center min-h-[520px] space-y-8 animate-fade-in max-w-xl mx-auto">
           {/* Animated Spinner & File Icon */}
-          <div className="relative w-44 h-44 flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full border-4 border-[#8083ff]/20"></div>
+          <div className="relative w-40 h-40 flex items-center justify-center">
+            <div className="absolute inset-0 rounded-full border-4 border-slate-800"></div>
             <div
-              className="absolute inset-0 rounded-full border-4 border-[#c0c1ff] border-t-transparent animate-spin-slow"
-              style={{ filter: 'drop-shadow(0 0 10px rgba(192, 193, 255, 0.4))' }}
+              className="absolute inset-0 rounded-full border-4 border-blue-500 border-t-transparent animate-spin-slow"
             />
-            <div className="absolute inset-4 rounded-full bg-[#8083ff]/10 blur-xl"></div>
             <div className="flex flex-col items-center relative z-10">
-              <FileText className="w-12 h-12 text-[#c0c1ff] animate-bounce" />
-              <span className="text-lg font-extrabold text-[#dae2fd] mt-1">{uploadProgress}%</span>
+              <FileText className="w-10 h-10 text-blue-400 animate-pulse" />
+              <span className="text-lg font-bold text-white mt-1.5">{uploadProgress}%</span>
             </div>
           </div>
 
           <div className="text-center space-y-3 w-full">
-            <h2 className="text-2xl md:text-3xl font-bold gradient-text min-h-[40px]">
+            <h2 className="text-xl md:text-2xl font-bold text-white min-h-[32px]">
               {loadingText}
             </h2>
 
-            {/* Interactive Progress Bar */}
-            <div className="w-full bg-[#131b2e] h-3 rounded-full overflow-hidden border border-[#464554]/40 p-0.5">
+            {/* Progress Bar */}
+            <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-slate-800">
               <div
-                className="bg-gradient-to-r from-[#8083ff] to-[#4edea3] h-full rounded-full transition-all duration-500 shadow-md"
+                className="bg-blue-600 h-full rounded-full transition-all duration-500"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
 
-            <p className="text-xs text-[#c7c4d7] pt-2">
-              Gemini 2.5 AI is parsing structure, syntax, impact metrics, and target keyword ratios...
+            <p className="text-sm text-slate-400 pt-1">
+              Evaluating document parseability, ATS compliance, and keyword distribution...
             </p>
           </div>
         </section>
@@ -679,27 +707,34 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
       {step === 'results' && currentScan && (
         <section className="space-y-8 animate-fade-in">
           {/* Top Bar Actions */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#464554]/30">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <FileText className="w-6 h-6 text-[#c0c1ff]" />
-                <h1 className="text-2xl font-bold text-[#dae2fd]">
+              <div className="flex flex-wrap items-center gap-3">
+                <FileText className="w-6 h-6 text-blue-400" />
+                <h1 className="text-2xl md:text-3xl font-extrabold text-white">
                   {currentScan.documentName}
                 </h1>
                 <span
-                  className={`px-3 py-0.5 rounded-full text-xs font-bold border ${
+                  className={`px-3 py-1 rounded-lg text-xs font-bold border ${
                     currentScan.status === 'Passed'
-                      ? 'border-[#4edea3] text-[#4edea3] bg-[#4edea3]/10'
+                      ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10'
                       : currentScan.status === 'Review'
-                      ? 'border-[#d0bcff] text-[#d0bcff] bg-[#d0bcff]/10'
-                      : 'border-[#ffb4ab] text-[#ffb4ab] bg-[#ffb4ab]/10'
+                      ? 'border-blue-500/30 text-blue-400 bg-blue-500/10'
+                      : currentScan.status === 'Invalid Document' || currentScan.isResume === false
+                      ? 'border-rose-500/30 text-rose-400 bg-rose-500/10'
+                      : 'border-amber-500/30 text-amber-400 bg-amber-500/10'
                   }`}
                 >
                   {currentScan.status}
                 </span>
+                {currentScan.documentType && currentScan.documentType !== 'Resume / CV' && (
+                  <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                    Detected: {currentScan.documentType}
+                  </span>
+                )}
               </div>
-              <p className="text-xs text-[#c7c4d7] mt-1">
-                Scanned on {currentScan.date} • Gemini 2.5 AI Audit
+              <p className="text-sm text-slate-400 mt-1">
+                Evaluated on {currentScan.date}
               </p>
             </div>
 
@@ -707,144 +742,208 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
               <button
                 onClick={handleExportPDF}
                 disabled={isExporting}
-                className="px-4 py-2.5 bg-[#2d3449] hover:bg-[#31394d] text-[#4edea3] rounded-xl text-xs md:text-sm font-bold border border-[#4edea3]/40 flex items-center space-x-2 transition-all cursor-pointer hover:border-[#4edea3] shadow-md"
+                className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-xl text-sm font-semibold border border-slate-700 flex items-center space-x-2 transition-all cursor-pointer shadow-sm"
               >
-                <Download className="w-4 h-4" />
-                <span>{isExporting ? 'Generating PDF...' : 'Export PDF Report'}</span>
+                <Download className="w-4 h-4 text-blue-400" />
+                <span>{isExporting ? 'Generating...' : 'Export PDF'}</span>
               </button>
 
               <button
                 onClick={handleReset}
-                className="px-4 py-2.5 bg-[#2d3449] hover:bg-[#31394d] text-[#dae2fd] rounded-xl text-xs md:text-sm font-semibold border border-[#464554] flex items-center space-x-2 transition-colors cursor-pointer"
+                className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold flex items-center space-x-2 transition-colors cursor-pointer shadow-sm"
               >
-                <RotateCcw className="w-4 h-4 text-[#c0c1ff]" />
-                <span>Scan New Resume</span>
+                <RotateCcw className="w-4 h-4" />
+                <span>Scan New File</span>
               </button>
             </div>
           </div>
 
-          {/* Scores Overview Row: Circular Score Ring & Progress Bars */}
+          {/* INVALID FILE DETECTED BANNER & GUIDANCE */}
+          {(currentScan.isResume === false || currentScan.status === 'Invalid Document') && (
+            <div className="p-6 sm:p-8 bg-rose-500/10 border-2 border-rose-500/30 rounded-3xl space-y-6 animate-fade-in shadow-xl">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="flex items-start space-x-4">
+                  <div className="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0">
+                    <XCircle className="w-7 h-7" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center space-x-3">
+                      <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                        Invalid File: Not a Resume Detected
+                      </h2>
+                      <span className="px-3 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                        {currentScan.documentType || 'Non-Resume File'}
+                      </span>
+                    </div>
+                    <p className="text-sm text-rose-200/90 leading-relaxed max-w-3xl">
+                      {currentScan.rejectionReason || currentScan.summary}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleReset}
+                  className="self-start sm:self-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-sm font-bold flex items-center space-x-2 transition-all cursor-pointer shadow-lg shrink-0"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Upload Valid Resume</span>
+                </button>
+              </div>
+
+              {/* Requirement Checklist */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+                <div className="p-3.5 bg-slate-950/80 rounded-xl border border-rose-500/20 flex items-center space-x-3">
+                  <X className="w-5 h-5 text-rose-400 shrink-0" />
+                  <span className="text-xs text-slate-300 font-medium">Missing Work Experience</span>
+                </div>
+                <div className="p-3.5 bg-slate-950/80 rounded-xl border border-rose-500/20 flex items-center space-x-3">
+                  <X className="w-5 h-5 text-rose-400 shrink-0" />
+                  <span className="text-xs text-slate-300 font-medium">Missing Education History</span>
+                </div>
+                <div className="p-3.5 bg-slate-950/80 rounded-xl border border-rose-500/20 flex items-center space-x-3">
+                  <X className="w-5 h-5 text-rose-400 shrink-0" />
+                  <span className="text-xs text-slate-300 font-medium">Missing Core Skills List</span>
+                </div>
+                <div className="p-3.5 bg-slate-950/80 rounded-xl border border-rose-500/20 flex items-center space-x-3">
+                  <X className="w-5 h-5 text-rose-400 shrink-0" />
+                  <span className="text-xs text-slate-300 font-medium">Non-Resume File Format</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Scores Overview Row */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {/* Top ATS Score Ring Card */}
-            <div className="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden md:col-span-1 border border-[#8083ff]/30 shadow-xl">
-              <div className="relative w-36 h-36 flex items-center justify-center mb-3">
+            <div className="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden md:col-span-1 border border-slate-800">
+              <div className="relative w-32 h-32 flex items-center justify-center mb-3">
                 <svg className="w-full h-full transform -rotate-90">
                   <circle
-                    cx="72"
-                    cy="72"
-                    r="58"
+                    cx="64"
+                    cy="64"
+                    r="50"
                     stroke="currentColor"
-                    strokeWidth="10"
-                    className="text-[#2d3449]"
+                    strokeWidth="9"
+                    className="text-slate-800"
                     fill="transparent"
                   />
                   <circle
-                    cx="72"
-                    cy="72"
-                    r="58"
+                    cx="64"
+                    cy="64"
+                    r="50"
                     stroke="currentColor"
-                    strokeWidth="10"
+                    strokeWidth="9"
                     className={
-                      currentScan.atsScore >= 80
-                        ? 'text-[#4edea3]'
+                      currentScan.isResume === false || currentScan.status === 'Invalid Document'
+                        ? 'text-rose-500'
+                        : currentScan.atsScore >= 80
+                        ? 'text-emerald-500'
                         : currentScan.atsScore >= 70
-                        ? 'text-[#d0bcff]'
-                        : 'text-[#ffb4ab]'
+                        ? 'text-blue-500'
+                        : 'text-amber-500'
                     }
-                    strokeDasharray={364}
-                    strokeDashoffset={364 - (364 * currentScan.atsScore) / 100}
+                    strokeDasharray={314}
+                    strokeDashoffset={314 - (314 * currentScan.atsScore) / 100}
                     strokeLinecap="round"
                     fill="transparent"
                     style={{ transition: 'stroke-dashoffset 1s ease-out' }}
                   />
                 </svg>
                 <div className="absolute flex flex-col items-center">
-                  <span className="text-3xl font-extrabold text-[#dae2fd]">
+                  <span className="text-3xl font-extrabold text-white">
                     {currentScan.atsScore}%
                   </span>
-                  <span className="text-[10px] uppercase font-bold text-[#908fa0] tracking-wider">
-                    Overall Score
+                  <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                    ATS Score
                   </span>
                 </div>
               </div>
-              <p className="text-xs text-[#c7c4d7] font-medium">
-                {currentScan.atsScore >= 80
-                  ? 'Target range! High interview probability.'
+              <p className="text-sm text-slate-200 font-medium">
+                {currentScan.isResume === false || currentScan.status === 'Invalid Document'
+                  ? 'File cannot be scored as a resume.'
+                  : currentScan.atsScore >= 80
+                  ? 'Strong candidate match for ATS screens.'
                   : currentScan.atsScore >= 70
-                  ? 'Good foundation with keyword optimization gaps.'
-                  : 'Requires structural & metric updates for ATS rank.'}
+                  ? 'Competent baseline with keyword gaps.'
+                  : 'Requires formatting and metric updates.'}
               </p>
             </div>
 
-            {/* Sub-Metrics Cards with Animated Progress Bars */}
-            <div className="glass-card rounded-2xl p-6 flex flex-col justify-between md:col-span-1 border border-[#464554]/30">
+            {/* Sub-Metrics Cards with Progress Bars */}
+            <div className="glass-card rounded-2xl p-6 flex flex-col justify-between md:col-span-1 border border-slate-800">
               <div>
-                <p className="text-xs font-semibold text-[#908fa0] uppercase tracking-wider mb-1">
-                  Format & Structure
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                  Format & Layout
                 </p>
-                <p className="text-3xl font-extrabold text-[#dae2fd]">
-                  {currentScan.formattingScore || 90}%
+                <p className="text-3xl font-extrabold text-white">
+                  {currentScan.formattingScore || 0}%
                 </p>
               </div>
-              <div className="w-full bg-[#131b2e] h-2.5 rounded-full mt-4 overflow-hidden border border-[#464554]/20">
+              <div className="w-full bg-slate-800 h-2.5 rounded-full mt-4 overflow-hidden">
                 <div
-                  className="bg-[#c0c1ff] h-2.5 rounded-full transition-all duration-700"
-                  style={{ width: `${currentScan.formattingScore || 90}%` }}
+                  className={`h-2.5 rounded-full transition-all duration-700 ${
+                    currentScan.isResume === false ? 'bg-rose-500' : 'bg-blue-500'
+                  }`}
+                  style={{ width: `${currentScan.formattingScore || 0}%` }}
                 />
               </div>
-              <p className="text-xs text-[#908fa0] mt-2">
-                Header hierarchy, section layout & clean font parse.
+              <p className="text-xs text-slate-400 mt-2.5">
+                {currentScan.isResume === false ? 'No resume structure detected.' : 'Header hierarchy and clean ATS font structure.'}
               </p>
             </div>
 
-            <div className="glass-card rounded-2xl p-6 flex flex-col justify-between md:col-span-1 border border-[#464554]/30">
+            <div className="glass-card rounded-2xl p-6 flex flex-col justify-between md:col-span-1 border border-slate-800">
               <div>
-                <p className="text-xs font-semibold text-[#908fa0] uppercase tracking-wider mb-1">
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
                   Keyword Alignment
                 </p>
-                <p className="text-3xl font-extrabold text-[#4edea3]">
-                  {currentScan.keywordScore || 82}%
+                <p className={`text-3xl font-extrabold ${currentScan.isResume === false ? 'text-rose-400' : 'text-emerald-400'}`}>
+                  {currentScan.keywordScore || 0}%
                 </p>
               </div>
-              <div className="w-full bg-[#131b2e] h-2.5 rounded-full mt-4 overflow-hidden border border-[#464554]/20">
+              <div className="w-full bg-slate-800 h-2.5 rounded-full mt-4 overflow-hidden">
                 <div
-                  className="bg-[#4edea3] h-2.5 rounded-full transition-all duration-700"
-                  style={{ width: `${currentScan.keywordScore || 82}%` }}
+                  className={`h-2.5 rounded-full transition-all duration-700 ${
+                    currentScan.isResume === false ? 'bg-rose-500' : 'bg-emerald-500'
+                  }`}
+                  style={{ width: `${currentScan.keywordScore || 0}%` }}
                 />
               </div>
-              <p className="text-xs text-[#908fa0] mt-2">
-                Target role technical term & competency density.
+              <p className="text-xs text-slate-400 mt-2.5">
+                {currentScan.isResume === false ? 'No career competency match.' : 'Target competency & domain term density.'}
               </p>
             </div>
 
-            <div className="glass-card rounded-2xl p-6 flex flex-col justify-between md:col-span-1 border border-[#464554]/30">
+            <div className="glass-card rounded-2xl p-6 flex flex-col justify-between md:col-span-1 border border-slate-800">
               <div>
-                <p className="text-xs font-semibold text-[#908fa0] uppercase tracking-wider mb-1">
-                  Action Impact Rating
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                  Action Impact
                 </p>
-                <p className="text-3xl font-extrabold text-[#d0bcff]">
-                  {currentScan.experienceImpactScore || 80}%
+                <p className={`text-3xl font-extrabold ${currentScan.isResume === false ? 'text-rose-400' : 'text-indigo-400'}`}>
+                  {currentScan.experienceImpactScore || 0}%
                 </p>
               </div>
-              <div className="w-full bg-[#131b2e] h-2.5 rounded-full mt-4 overflow-hidden border border-[#464554]/20">
+              <div className="w-full bg-slate-800 h-2.5 rounded-full mt-4 overflow-hidden">
                 <div
-                  className="bg-[#d0bcff] h-2.5 rounded-full transition-all duration-700"
-                  style={{ width: `${currentScan.experienceImpactScore || 80}%` }}
+                  className={`h-2.5 rounded-full transition-all duration-700 ${
+                    currentScan.isResume === false ? 'bg-rose-500' : 'bg-indigo-500'
+                  }`}
+                  style={{ width: `${currentScan.experienceImpactScore || 0}%` }}
                 />
               </div>
-              <p className="text-xs text-[#908fa0] mt-2">
-                Strong action verbs & quantified percentage results.
+              <p className="text-xs text-slate-400 mt-2.5">
+                {currentScan.isResume === false ? 'No resume action verbs found.' : 'Action verb strength and quantifiable metrics.'}
               </p>
             </div>
           </div>
 
-          {/* AI Executive Summary Card */}
-          <div className="glass-card rounded-2xl p-6 border border-[#8083ff]/30 space-y-2.5">
-            <h3 className="text-lg font-bold text-[#dae2fd] flex items-center space-x-2">
-              <Sparkles className="w-5 h-5 text-[#c0c1ff]" />
-              <span>AI Executive Summary</span>
+          {/* Diagnostic Summary Card */}
+          <div className="glass-card rounded-2xl p-6 border border-slate-800 space-y-2">
+            <h3 className="text-base font-bold text-white flex items-center space-x-2">
+              <Layers className="w-5 h-5 text-blue-400" />
+              <span>Diagnostic Summary</span>
             </h3>
-            <p className="text-sm text-[#c7c4d7] leading-relaxed">
+            <p className="text-sm md:text-base text-slate-300 leading-relaxed">
               {currentScan.summary}
             </p>
           </div>
@@ -852,66 +951,66 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
           {/* Filterable Tabs for Detailed Results */}
           <div className="space-y-6">
             {/* Filter Tab Buttons */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-[#464554]/30 pb-3">
+            <div className="flex flex-wrap items-center gap-3 border-b border-slate-800 pb-3">
               <button
                 onClick={() => setResultTab('strengths')}
-                className={`px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+                className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer flex items-center space-x-2 ${
                   resultTab === 'strengths'
-                    ? 'bg-[#4edea3]/20 text-[#4edea3] border border-[#4edea3]/50 shadow-md'
-                    : 'text-[#c7c4d7] hover:bg-[#2d3449]/50'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
-                <span>Strengths ({currentScan.matchedKeywords.length})</span>
+                <span>Matched Strengths ({currentScan.matchedKeywords.length})</span>
               </button>
 
               <button
                 onClick={() => setResultTab('weaknesses')}
-                className={`px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+                className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer flex items-center space-x-2 ${
                   resultTab === 'weaknesses'
-                    ? 'bg-[#ffb4ab]/20 text-[#ffb4ab] border border-[#ffb4ab]/50 shadow-md'
-                    : 'text-[#c7c4d7] hover:bg-[#2d3449]/50'
+                    ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                 }`}
               >
                 <AlertTriangle className="w-4 h-4" />
-                <span>Weaknesses & Gaps ({currentScan.missingKeywords.length})</span>
+                <span>Skill Gaps ({currentScan.missingKeywords.length})</span>
               </button>
 
               <button
                 onClick={() => setResultTab('rewrites')}
-                className={`px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+                className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer flex items-center space-x-2 ${
                   resultTab === 'rewrites'
-                    ? 'bg-[#8083ff]/20 text-[#c0c1ff] border border-[#8083ff]/50 shadow-md'
-                    : 'text-[#c7c4d7] hover:bg-[#2d3449]/50'
+                    ? 'bg-blue-500/15 text-blue-400 border border-blue-500/30'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                 }`}
               >
-                <Sparkles className="w-4 h-4" />
-                <span>AI Bullet Rewrites ({currentScan.bulletPoints.length})</span>
+                <Activity className="w-4 h-4" />
+                <span>Enhanced Bullets ({currentScan.bulletPoints.length})</span>
               </button>
 
               <button
                 onClick={() => setResultTab('skills')}
-                className={`px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+                className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer flex items-center space-x-2 ${
                   resultTab === 'skills'
-                    ? 'bg-[#d0bcff]/20 text-[#d0bcff] border border-[#d0bcff]/50 shadow-md'
-                    : 'text-[#c7c4d7] hover:bg-[#2d3449]/50'
+                    ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                 }`}
               >
                 <BookOpen className="w-4 h-4" />
-                <span>Skills & Benchmarks</span>
+                <span>Skills Inventory</span>
               </button>
             </div>
 
             {/* TAB CONTENT 1: STRENGTHS */}
             {resultTab === 'strengths' && (
-              <div className="glass-card rounded-2xl p-6 space-y-6 border border-[#4edea3]/30 animate-fade-in">
-                <div className="space-y-2">
-                  <h3 className="text-base font-bold text-[#dae2fd] flex items-center space-x-2">
-                    <CheckCircle2 className="w-5 h-5 text-[#4edea3]" />
+              <div className="glass-card rounded-2xl p-6 space-y-4 border border-emerald-500/20 animate-fade-in">
+                <div className="space-y-1">
+                  <h3 className="text-sm sm:text-base font-bold text-white flex items-center space-x-2">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                     <span>Identified Matched Keywords & Competencies</span>
                   </h3>
-                  <p className="text-xs text-[#c7c4d7]">
-                    These keywords parsed successfully and align with ATS screening parameters.
+                  <p className="text-xs sm:text-sm text-slate-400">
+                    These terms parse cleanly and align directly with ATS target role screening rules.
                   </p>
                 </div>
 
@@ -919,9 +1018,9 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
                   {currentScan.matchedKeywords.map((kw, i) => (
                     <span
                       key={i}
-                      className="px-3 py-1.5 bg-[#4edea3]/10 border border-[#4edea3]/30 text-[#4edea3] text-xs font-semibold rounded-lg flex items-center space-x-1.5"
+                      className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-medium rounded-lg flex items-center space-x-2"
                     >
-                      <Check className="w-3.5 h-3.5" />
+                      <Check className="w-4 h-4" />
                       <span>{kw}</span>
                     </span>
                   ))}
@@ -931,14 +1030,14 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
 
             {/* TAB CONTENT 2: WEAKNESSES */}
             {resultTab === 'weaknesses' && (
-              <div className="glass-card rounded-2xl p-6 space-y-6 border border-[#ffb4ab]/30 animate-fade-in">
-                <div className="space-y-2">
-                  <h3 className="text-base font-bold text-[#dae2fd] flex items-center space-x-2">
-                    <AlertTriangle className="w-5 h-5 text-[#ffb4ab]" />
-                    <span>Missing Keywords & Recommended Fixes</span>
+              <div className="glass-card rounded-2xl p-6 space-y-4 border border-amber-500/20 animate-fade-in">
+                <div className="space-y-1">
+                  <h3 className="text-sm sm:text-base font-bold text-white flex items-center space-x-2">
+                    <AlertTriangle className="w-5 h-5 text-amber-400" />
+                    <span>Missing Keywords & Recommended Inclusions</span>
                   </h3>
-                  <p className="text-xs text-[#c7c4d7]">
-                    Incorporate these terms into your bullet points or skills section to boost ATS ranking.
+                  <p className="text-xs sm:text-sm text-slate-400">
+                    Consider weaving these terms into your bullet points or project descriptions to boost match density.
                   </p>
                 </div>
 
@@ -946,7 +1045,7 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
                   {currentScan.missingKeywords.map((kw, i) => (
                     <span
                       key={i}
-                      className="px-3 py-1.5 bg-[#ffb4ab]/10 border border-[#ffb4ab]/30 text-[#ffb4ab] text-xs font-semibold rounded-lg flex items-center space-x-1.5"
+                      className="px-3 py-1.5 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-sm font-medium rounded-lg flex items-center space-x-1"
                     >
                       <span>+ {kw}</span>
                     </span>
@@ -955,15 +1054,15 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
               </div>
             )}
 
-            {/* TAB CONTENT 3: AI BULLET REWRITES (With Copy to Clipboard) */}
+            {/* TAB CONTENT 3: AI BULLET REWRITES */}
             {resultTab === 'rewrites' && (
               <div className="space-y-4 animate-fade-in">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-[#dae2fd]">
-                    High-Impact AI Bullet Point Rewrites
+                  <h3 className="text-sm sm:text-base font-bold text-slate-200">
+                    Action-Oriented Metric Rewrites
                   </h3>
-                  <span className="text-xs text-[#c7c4d7]">
-                    Click copy icon to copy optimized text
+                  <span className="text-xs text-slate-400">
+                    Click copy to apply directly to your resume document
                   </span>
                 </div>
 
@@ -976,46 +1075,46 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
                     return (
                       <div
                         key={bullet.id}
-                        className="glass-card rounded-2xl p-5 border border-[#8083ff]/30 space-y-4 hover:border-[#c0c1ff]/50 transition-all"
+                        className="glass-card rounded-2xl p-5 border border-slate-800 space-y-4 hover:border-slate-700 transition-all"
                       >
                         {/* Original Section Badge */}
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-[#c0c1ff] uppercase tracking-wider">
+                          <span className="text-xs sm:text-sm font-bold text-slate-300 uppercase tracking-wider">
                             {bullet.section} Section
                           </span>
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#8083ff]/20 text-[#c0c1ff] border border-[#8083ff]/40 uppercase">
-                            {bullet.verbImpact} Verb Impact
+                          <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase">
+                            {bullet.verbImpact} Impact
                           </span>
                         </div>
 
                         {/* Original vs Optimized */}
-                        <div className="space-y-2.5 bg-[#131b2e] p-4 rounded-xl border border-[#464554]/40">
-                          <div className="text-xs text-[#ffb4ab] space-y-0.5">
-                            <span className="font-bold uppercase tracking-wider text-[10px]">Original Statement:</span>
+                        <div className="space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800/80">
+                          <div className="text-sm text-rose-400/80 space-y-1">
+                            <span className="font-semibold uppercase tracking-wider text-xs">Original Statement:</span>
                             <p className="line-through">{bullet.original}</p>
                           </div>
 
-                          <div className="text-xs text-[#4edea3] space-y-1 pt-1 border-t border-[#464554]/30">
+                          <div className="text-sm text-emerald-400 space-y-1.5 pt-2 border-t border-slate-800">
                             <div className="flex items-center justify-between">
-                              <span className="font-bold uppercase tracking-wider text-[10px] text-[#4edea3]">Optimized Achievement:</span>
+                              <span className="font-semibold uppercase tracking-wider text-xs text-emerald-400">Enhanced Formulation:</span>
                               <button
                                 onClick={() => copyToClipboard(bullet.optimized, bullet.id)}
-                                className="px-2.5 py-1 bg-[#2d3449] hover:bg-[#31394d] text-[#dae2fd] hover:text-[#4edea3] rounded-md text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
+                                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-emerald-400 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
                               >
                                 {isCopied ? (
                                   <>
-                                    <Check className="w-3.5 h-3.5 text-[#4edea3]" />
-                                    <span className="text-[#4edea3]">Copied!</span>
+                                    <Check className="w-4 h-4 text-emerald-400" />
+                                    <span className="text-emerald-400">Copied!</span>
                                   </>
                                 ) : (
                                   <>
-                                    <Copy className="w-3.5 h-3.5" />
-                                    <span>Copy</span>
+                                    <Copy className="w-4 h-4" />
+                                    <span>Copy Text</span>
                                   </>
                                 )}
                               </button>
                             </div>
-                            <p className="text-sm font-medium text-[#dae2fd] leading-relaxed">
+                            <p className="text-sm sm:text-base font-medium text-slate-100 leading-relaxed">
                               {bullet.optimized}
                             </p>
                           </div>
@@ -1026,27 +1125,27 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
                           <button
                             onClick={() => handleRewriteBullet(bullet)}
                             disabled={isRewriting}
-                            className="px-3 py-1.5 bg-[#8083ff]/20 hover:bg-[#8083ff]/30 text-[#c0c1ff] rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer border border-[#8083ff]/40"
+                            className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs sm:text-sm font-medium flex items-center space-x-2 transition-colors cursor-pointer border border-slate-700"
                           >
-                            <Sparkles className="w-3.5 h-3.5" />
+                            <Sparkles className="w-4 h-4 text-blue-400" />
                             <span>{isRewriting ? 'Generating Alternatives...' : 'Generate 3 More Variations'}</span>
                           </button>
                         </div>
 
                         {/* Alternative Variations List */}
                         {variations && variations.length > 0 && (
-                          <div className="space-y-2 pt-2 border-t border-[#464554]/30">
-                            <p className="text-[11px] font-bold text-[#c0c1ff] uppercase">AI Variations:</p>
+                          <div className="space-y-2 pt-2 border-t border-slate-800">
+                            <p className="text-xs font-bold text-slate-400 uppercase">Alternative Formulations:</p>
                             <div className="space-y-2">
                               {variations.map((varText, idx) => (
                                 <div
                                   key={idx}
-                                  className="p-3 bg-[#171f33] rounded-lg text-xs text-[#dae2fd] flex items-center justify-between gap-3 border border-[#464554]/40"
+                                  className="p-3 bg-slate-900 rounded-xl text-sm text-slate-200 flex items-center justify-between gap-3 border border-slate-800"
                                 >
                                   <span>{varText}</span>
                                   <button
                                     onClick={() => handleApplyVariation(bullet.id, varText)}
-                                    className="px-2 py-1 bg-[#4edea3]/20 hover:bg-[#4edea3]/30 text-[#4edea3] rounded text-[11px] font-bold shrink-0 cursor-pointer"
+                                    className="px-3 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 rounded-lg text-xs font-bold shrink-0 cursor-pointer"
                                   >
                                     Apply
                                   </button>
@@ -1066,16 +1165,16 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
             {resultTab === 'skills' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
                 {/* Hard Skills */}
-                <div className="glass-card rounded-2xl p-6 space-y-4 border border-[#464554]/30">
+                <div className="glass-card rounded-2xl p-6 space-y-4 border border-slate-800">
                   <div className="flex items-center space-x-2">
-                    <BookOpen className="w-5 h-5 text-[#c0c1ff]" />
-                    <h3 className="text-base font-bold text-[#dae2fd]">Hard Skills & Technologies</h3>
+                    <BookOpen className="w-5 h-5 text-blue-400" />
+                    <h3 className="text-base font-bold text-white">Technical Proficiencies</h3>
                   </div>
                   <div className="space-y-2">
-                    <p className="text-xs text-[#4edea3] font-semibold">Matched Technical Terms:</p>
-                    <div className="flex flex-wrap gap-1.5">
+                    <p className="text-xs text-emerald-400 font-semibold uppercase tracking-wider">Matched Technical Terms:</p>
+                    <div className="flex flex-wrap gap-2">
                       {(currentScan.hardSkills?.matched || currentScan.matchedKeywords).map((s, i) => (
-                        <span key={i} className="px-2.5 py-1 bg-[#4edea3]/10 text-[#4edea3] rounded-md text-xs font-semibold">
+                        <span key={i} className="px-3 py-1.5 bg-emerald-500/10 text-emerald-400 rounded-lg text-sm font-medium border border-emerald-500/20">
                           {s}
                         </span>
                       ))}
@@ -1084,14 +1183,14 @@ export const ScannerView: React.FC<ScannerViewProps> = ({
                 </div>
 
                 {/* Soft Skills */}
-                <div className="glass-card rounded-2xl p-6 space-y-4 border border-[#464554]/30">
+                <div className="glass-card rounded-2xl p-6 space-y-4 border border-slate-800">
                   <div className="flex items-center space-x-2">
-                    <Award className="w-5 h-5 text-[#d0bcff]" />
-                    <h3 className="text-base font-bold text-[#dae2fd]">Soft Skills & Leadership</h3>
+                    <Award className="w-5 h-5 text-indigo-400" />
+                    <h3 className="text-base font-bold text-white">Core Competencies</h3>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(currentScan.softSkills?.identified || ['Problem Solving', 'Leadership']).map((s, i) => (
-                      <span key={i} className="px-2.5 py-1 bg-[#d0bcff]/10 text-[#d0bcff] rounded-md text-xs font-semibold">
+                  <div className="flex flex-wrap gap-2">
+                    {(currentScan.softSkills?.identified || ['Problem Solving', 'Communication']).map((s, i) => (
+                      <span key={i} className="px-3 py-1.5 bg-indigo-500/10 text-indigo-400 rounded-lg text-sm font-medium border border-indigo-500/20">
                         {s}
                       </span>
                     ))}

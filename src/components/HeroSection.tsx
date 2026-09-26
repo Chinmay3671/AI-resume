@@ -1,17 +1,18 @@
 import React from 'react';
 import { NavTab } from '../types';
 import {
-  Sparkles,
-  Zap,
   ShieldCheck,
   ArrowRight,
   FileCheck,
-  Cpu,
   Target,
   BarChart3,
   CheckCircle2,
   FileText,
-  Copy
+  Activity,
+  Layers,
+  Sparkles,
+  Search,
+  Check
 } from 'lucide-react';
 
 interface HeroSectionProps {
@@ -21,34 +22,36 @@ interface HeroSectionProps {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onLoadSample }) => {
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 py-10 space-y-16 animate-fade-in">
+    <div className="w-full max-w-[1750px] mx-auto px-4 sm:px-8 lg:px-12 py-12 space-y-20 animate-fade-in">
       {/* Top Hero Header Block */}
-      <div className="flex flex-col items-center text-center space-y-6 max-w-4xl mx-auto pt-6">
+      <div className="flex flex-col items-center text-center space-y-6 max-w-5xl mx-auto pt-6">
         {/* Feature Badge */}
-        <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-[#8083ff]/15 border border-[#8083ff]/30 text-xs font-semibold text-[#c0c1ff] shadow-lg backdrop-blur-md">
-          <Sparkles className="w-4 h-4 text-[#c0c1ff] animate-pulse" />
-          <span>Gemini 2.5 Flash AI • 99.4% ATS Parser Accuracy</span>
+        <div className="inline-flex items-center space-x-2.5 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/30 text-xs sm:text-sm font-semibold text-blue-400">
+          <span className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span>
+          <span>Enterprise ATS Parsing Engine • Workday, Greenhouse & Lever Ready</span>
         </div>
 
         {/* High-Impact Headline */}
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#dae2fd] tracking-tight leading-[1.15]">
-          Beat the ATS & Land More Interviews with{' '}
-          <span className="gradient-text">AI Precision</span>
+        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.1]">
+          Optimize your resume for{' '}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-emerald-400">
+            modern hiring pipelines
+          </span>
         </h1>
 
         {/* Subtitle */}
-        <p className="text-base sm:text-lg text-[#c7c4d7] max-w-2xl leading-relaxed">
-          Upload your resume in <span className="text-[#c0c1ff] font-semibold">.PDF</span> or{' '}
-          <span className="text-[#c0c1ff] font-semibold">.DOCX</span>. ResuMetrics AI evaluates formatting, keyword density, and experience impact to deliver instant, high-converting bullet point rewrites.
+        <p className="text-lg sm:text-xl text-slate-300 max-w-4xl leading-relaxed">
+          Upload your resume in <span className="text-white font-semibold">PDF</span> or{' '}
+          <span className="text-white font-semibold">DOCX</span>. ResuMetrics evaluates parseability, keyword match density, and bullet impact to land more interviews.
         </p>
 
         {/* Dynamic CTA Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-2 w-full max-w-md">
+        <div className="flex flex-wrap items-center justify-center gap-4 pt-3 w-full max-w-lg">
           <button
             onClick={() => onNavigate('scanner')}
-            className="w-full sm:w-auto px-7 py-3.5 bg-[#8083ff] text-[#0d0096] font-bold text-sm md:text-base rounded-xl glass-glow-accent hover:opacity-95 active:scale-[0.98] transition-all border-t border-white/30 flex items-center justify-center space-x-2.5 cursor-pointer shadow-xl"
+            className="w-full sm:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold text-base rounded-xl transition-all flex items-center justify-center space-x-3 cursor-pointer shadow-lg shadow-blue-500/25 active:scale-[0.98]"
           >
-            <span>Get Started Free</span>
+            <span>Scan Your Resume Free</span>
             <ArrowRight className="w-5 h-5" />
           </button>
 
@@ -59,86 +62,83 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onLoadSamp
               }
               onNavigate('scanner');
             }}
-            className="w-full sm:w-auto px-6 py-3.5 bg-[#2d3449]/80 hover:bg-[#31394d] text-[#dae2fd] font-semibold text-sm rounded-xl border border-[#464554]/60 hover:border-[#c0c1ff]/50 transition-all flex items-center justify-center space-x-2 cursor-pointer"
+            className="w-full sm:w-auto px-7 py-4 bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-base rounded-xl border border-slate-700/80 hover:border-slate-600 transition-all flex items-center justify-center space-x-2.5 cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-[#c0c1ff]" />
-            <span>Try Sample Resume</span>
+            <FileText className="w-5 h-5 text-slate-400" />
+            <span>Load Sample Profile</span>
           </button>
         </div>
 
         {/* Trust Badges */}
-        <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-[#908fa0]">
-          <div className="flex items-center space-x-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#4edea3]" />
-            <span>100% Private & Secure</span>
+        <div className="pt-6 flex flex-wrap items-center justify-center gap-8 text-sm text-slate-300 font-medium">
+          <div className="flex items-center space-x-2">
+            <ShieldCheck className="w-5 h-5 text-emerald-400" />
+            <span>Encrypted & Private</span>
           </div>
-          <div className="flex items-center space-x-1.5">
-            <Zap className="w-4 h-4 text-[#d0bcff]" />
-            <span>Sub-Second Analysis</span>
+          <div className="flex items-center space-x-2">
+            <Activity className="w-5 h-5 text-blue-400" />
+            <span>Real-Time Analysis</span>
           </div>
-          <div className="flex items-center space-x-1.5">
-            <FileCheck className="w-4 h-4 text-[#c0c1ff]" />
-            <span>PDF & DOCX Support</span>
+          <div className="flex items-center space-x-2">
+            <FileCheck className="w-5 h-5 text-indigo-400" />
+            <span>Zero Formatting Loss</span>
           </div>
         </div>
       </div>
 
       {/* Hero Showcase Card / Mockup Preview */}
-      <div className="relative glass-card rounded-2xl p-6 md:p-8 border border-[#8083ff]/30 shadow-2xl overflow-hidden group">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-64 h-64 bg-[#8083ff]/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-64 h-64 bg-[#571bc1]/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="relative glass-card rounded-3xl p-8 md:p-12 border border-slate-800 shadow-2xl overflow-hidden group">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left Summary & Stats Preview */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-md bg-[#2d3449] border border-[#464554]/40 text-xs text-[#c0c1ff]">
-              <Cpu className="w-3.5 h-3.5" />
-              <span>Live ATS Simulation Dashboard</span>
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs sm:text-sm text-blue-400 font-semibold">
+              <Layers className="w-4 h-4" />
+              <span>Full Document Diagnostic</span>
             </div>
 
-            <h3 className="text-2xl md:text-3xl font-bold text-[#dae2fd]">
-              See How Recruiters & ATS Systems View Your Resume
+            <h3 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-snug">
+              Actionable insights before recruiters see your application
             </h3>
 
-            <p className="text-sm text-[#c7c4d7] leading-relaxed">
-              ResuMetrics AI scans your document line by line, calculating hard skill match ratios, identifying missing target keywords, and generating high-impact bullet points.
+            <p className="text-base text-slate-300 leading-relaxed">
+              ResuMetrics parses document structures line by line, calculating hard skill match ratios, identifying missing target keywords, and generating high-impact bullet points.
             </p>
 
-            <div className="space-y-3 pt-2">
-              <div className="flex items-start space-x-3">
-                <div className="p-1 rounded-full bg-[#4edea3]/20 text-[#4edea3] mt-0.5">
-                  <CheckCircle2 className="w-4 h-4" />
+            <div className="space-y-4 pt-2">
+              <div className="flex items-start space-x-3.5">
+                <div className="p-1 rounded-full bg-emerald-500/20 text-emerald-400 mt-0.5 shrink-0">
+                  <Check className="w-4 h-4" />
                 </div>
-                <p className="text-xs text-[#dae2fd]">
-                  <strong className="text-[#4edea3]">Format Audit:</strong> Ensures tables, columns, and fonts parse cleanly in Workday, Greenhouse, & Taleo.
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-white font-semibold">Format Audit:</strong> Verifies clean parsing in standard ATS systems without column or table dropouts.
                 </p>
               </div>
 
-              <div className="flex items-start space-x-3">
-                <div className="p-1 rounded-full bg-[#c0c1ff]/20 text-[#c0c1ff] mt-0.5">
-                  <CheckCircle2 className="w-4 h-4" />
+              <div className="flex items-start space-x-3.5">
+                <div className="p-1 rounded-full bg-blue-500/20 text-blue-400 mt-0.5 shrink-0">
+                  <Check className="w-4 h-4" />
                 </div>
-                <p className="text-xs text-[#dae2fd]">
-                  <strong className="text-[#c0c1ff]">Keyword Gap Detection:</strong> Flags missing technical & soft skills required for your dream role.
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-white font-semibold">Skill Density Match:</strong> Flags missing technical proficiencies and domain keywords.
                 </p>
               </div>
 
-              <div className="flex items-start space-x-3">
-                <div className="p-1 rounded-full bg-[#d0bcff]/20 text-[#d0bcff] mt-0.5">
-                  <CheckCircle2 className="w-4 h-4" />
+              <div className="flex items-start space-x-3.5">
+                <div className="p-1 rounded-full bg-indigo-500/20 text-indigo-400 mt-0.5 shrink-0">
+                  <Check className="w-4 h-4" />
                 </div>
-                <p className="text-xs text-[#dae2fd]">
-                  <strong className="text-[#d0bcff]">AI Action Rewrites:</strong> Turns weak descriptions into metric-backed achievements instantly.
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-white font-semibold">Quantifiable Rewrites:</strong> Upgrades passive sentences into metric-driven career accomplishments.
                 </p>
               </div>
             </div>
           </div>
 
           {/* Right Simulated Analytics Widget */}
-          <div className="lg:col-span-7 bg-[#0b1326]/80 rounded-xl border border-[#464554]/40 p-6 space-y-6 backdrop-blur-md">
+          <div className="lg:col-span-7 bg-slate-950/90 rounded-2xl border border-slate-800 p-8 space-y-8 backdrop-blur-md shadow-inner">
             {/* Score Row */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-[#464554]/30">
-              <div className="flex items-center space-x-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-800">
+              <div className="flex items-center space-x-5">
                 {/* Score Ring */}
                 <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
                   <svg className="w-full h-full transform -rotate-90">
@@ -148,7 +148,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onLoadSamp
                       r="38"
                       stroke="currentColor"
                       strokeWidth="7"
-                      className="text-[#2d3449]"
+                      className="text-slate-800"
                       fill="transparent"
                     />
                     <circle
@@ -157,7 +157,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onLoadSamp
                       r="38"
                       stroke="currentColor"
                       strokeWidth="7"
-                      className="text-[#4edea3]"
+                      className="text-emerald-500"
                       strokeDasharray={238}
                       strokeDashoffset={238 - (238 * 88) / 100}
                       strokeLinecap="round"
@@ -165,71 +165,71 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onLoadSamp
                     />
                   </svg>
                   <div className="absolute flex flex-col items-center">
-                    <span className="text-xl font-extrabold text-[#dae2fd]">88%</span>
-                    <span className="text-[9px] uppercase font-bold text-[#908fa0]">Score</span>
+                    <span className="text-2xl font-extrabold text-white">88%</span>
+                    <span className="text-[9px] uppercase font-bold text-slate-400 tracking-wider">Score</span>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center space-x-2">
-                    <FileText className="w-4 h-4 text-[#c0c1ff]" />
-                    <h4 className="text-sm font-bold text-[#dae2fd]">Senior_Software_Engineer_Resume.pdf</h4>
+                    <FileText className="w-5 h-5 text-blue-400" />
+                    <h4 className="text-base font-bold text-white">Senior_Software_Engineer_Resume.pdf</h4>
                   </div>
-                  <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#4edea3]/10 border border-[#4edea3]/40 text-[#4edea3]">
-                    Passed ATS Screening
+                  <span className="inline-block mt-1.5 px-3 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+                    Strong Candidate Match
                   </span>
                 </div>
               </div>
 
               <button
                 onClick={() => onNavigate('scanner')}
-                className="px-4 py-2 bg-[#8083ff] text-[#0d0096] text-xs font-bold rounded-lg hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer shrink-0"
               >
-                Scan Yours Now
+                Run Live Scan
               </button>
             </div>
 
             {/* Metrics Breakdown Bars */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-[#131b2e] p-3.5 rounded-lg border border-[#464554]/30 space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-[#c7c4d7]">
-                  <span>Formatting</span>
-                  <span className="text-[#c0c1ff]">92%</span>
+              <div className="bg-slate-900/90 p-4 rounded-xl border border-slate-800/80 space-y-2">
+                <div className="flex justify-between text-sm font-semibold text-slate-300">
+                  <span>Layout & Format</span>
+                  <span className="text-blue-400 font-bold">92%</span>
                 </div>
-                <div className="w-full bg-[#2d3449] h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-[#c0c1ff] h-1.5 rounded-full w-[92%]" />
-                </div>
-              </div>
-
-              <div className="bg-[#131b2e] p-3.5 rounded-lg border border-[#464554]/30 space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-[#c7c4d7]">
-                  <span>Keywords</span>
-                  <span className="text-[#4edea3]">85%</span>
-                </div>
-                <div className="w-full bg-[#2d3449] h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-[#4edea3] h-1.5 rounded-full w-[85%]" />
+                <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                  <div className="bg-blue-500 h-2 rounded-full w-[92%]" />
                 </div>
               </div>
 
-              <div className="bg-[#131b2e] p-3.5 rounded-lg border border-[#464554]/30 space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-[#c7c4d7]">
-                  <span>Impact Verbs</span>
-                  <span className="text-[#d0bcff]">87%</span>
+              <div className="bg-slate-900/90 p-4 rounded-xl border border-slate-800/80 space-y-2">
+                <div className="flex justify-between text-sm font-semibold text-slate-300">
+                  <span>Skill Keywords</span>
+                  <span className="text-emerald-400 font-bold">85%</span>
                 </div>
-                <div className="w-full bg-[#2d3449] h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-[#d0bcff] h-1.5 rounded-full w-[87%]" />
+                <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                  <div className="bg-emerald-500 h-2 rounded-full w-[85%]" />
+                </div>
+              </div>
+
+              <div className="bg-slate-900/90 p-4 rounded-xl border border-slate-800/80 space-y-2">
+                <div className="flex justify-between text-sm font-semibold text-slate-300">
+                  <span>Impact Metrics</span>
+                  <span className="text-indigo-400 font-bold">87%</span>
+                </div>
+                <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                  <div className="bg-indigo-500 h-2 rounded-full w-[87%]" />
                 </div>
               </div>
             </div>
 
             {/* Sample Bullet Rewrite Preview Box */}
-            <div className="bg-[#171f33] p-4 rounded-xl border border-[#464554]/40 space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#ffb4ab] font-medium line-through">Before: "Responsible for fixing web app bugs"</span>
-                <span className="px-2 py-0.5 rounded bg-[#4edea3]/20 text-[#4edea3] text-[10px] font-bold uppercase">AI Optimized</span>
+            <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-2.5">
+              <div className="flex items-center justify-between text-xs sm:text-sm">
+                <span className="text-rose-400/90 font-medium line-through">Before: "Responsible for fixing web app bugs"</span>
+                <span className="px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-xs font-bold uppercase tracking-wider">Enhanced</span>
               </div>
-              <p className="text-xs text-[#dae2fd] font-medium leading-relaxed">
-                "Architected robust frontend bug fixes across 14 React modules, reducing user bounce rate by 24% and improving application speed."
+              <p className="text-sm text-slate-100 font-medium leading-relaxed">
+                "Architected frontend bug fixes across 14 React modules, reducing user bounce rate by 24% and improving application speed by 350ms."
               </p>
             </div>
           </div>
@@ -237,54 +237,54 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onLoadSamp
       </div>
 
       {/* Feature Cards Grid (4 Features) */}
-      <div className="space-y-8">
-        <div className="text-center space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#dae2fd]">
-            Designed for Modern Job Seekers
+      <div className="space-y-10">
+        <div className="text-center space-y-2.5">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Comprehensive Resume Optimization Suite
           </h2>
-          <p className="text-sm text-[#c7c4d7]">
-            Everything you need to optimize your resume and land target role interviews.
+          <p className="text-base text-slate-400 max-w-2xl mx-auto">
+            Professional diagnostics built specifically to conquer algorithmic filtering and empower job seekers.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="glass-card rounded-xl p-6 space-y-3 border border-[#464554]/30 hover:border-[#c0c1ff]/40 transition-all hover:glow-accent">
-            <div className="w-10 h-10 rounded-lg bg-[#8083ff]/20 flex items-center justify-center text-[#c0c1ff]">
-              <Target className="w-5 h-5" />
+          <div className="glass-card rounded-2xl p-7 space-y-4 border border-slate-800 hover:border-slate-700 transition-all">
+            <div className="w-12 h-12 rounded-xl bg-blue-500/15 flex items-center justify-center text-blue-400">
+              <Target className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-[#dae2fd]">ATS Score Ring</h3>
-            <p className="text-xs text-[#c7c4d7] leading-relaxed">
-              Instant circular score calculation with sub-metric breakdowns for formatting, keywords, and action impact.
+            <h3 className="text-base font-bold text-white">ATS Scoring Engine</h3>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Automated score rating with sub-metric audits across layout hierarchy, contact readability, and skill alignment.
             </p>
           </div>
 
-          <div className="glass-card rounded-xl p-6 space-y-3 border border-[#464554]/30 hover:border-[#c0c1ff]/40 transition-all hover:glow-accent">
-            <div className="w-10 h-10 rounded-lg bg-[#4edea3]/20 flex items-center justify-center text-[#4edea3]">
-              <Sparkles className="w-5 h-5" />
+          <div className="glass-card rounded-2xl p-7 space-y-4 border border-slate-800 hover:border-slate-700 transition-all">
+            <div className="w-12 h-12 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400">
+              <Activity className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-[#dae2fd]">AI Bullet Rewrites</h3>
-            <p className="text-xs text-[#c7c4d7] leading-relaxed">
-              Transform passive experience descriptions into metric-backed impact statements with 1-click copy functionality.
+            <h3 className="text-base font-bold text-white">Impact Bullet Rewrites</h3>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Transform passive descriptions into high-leverage accomplishment statements with 1-click clipboard copy.
             </p>
           </div>
 
-          <div className="glass-card rounded-xl p-6 space-y-3 border border-[#464554]/30 hover:border-[#c0c1ff]/40 transition-all hover:glow-accent">
-            <div className="w-10 h-10 rounded-lg bg-[#d0bcff]/20 flex items-center justify-center text-[#d0bcff]">
-              <BarChart3 className="w-5 h-5" />
+          <div className="glass-card rounded-2xl p-7 space-y-4 border border-slate-800 hover:border-slate-700 transition-all">
+            <div className="w-12 h-12 rounded-xl bg-indigo-500/15 flex items-center justify-center text-indigo-400">
+              <BarChart3 className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-[#dae2fd]">Keyword Density Gap</h3>
-            <p className="text-xs text-[#c7c4d7] leading-relaxed">
-              Cross-reference target job descriptions to discover high-priority missing technical skills and certifications.
+            <h3 className="text-base font-bold text-white">Keyword Gap Analysis</h3>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Compare your document against target job descriptions to identify missing skills and certifications.
             </p>
           </div>
 
-          <div className="glass-card rounded-xl p-6 space-y-3 border border-[#464554]/30 hover:border-[#c0c1ff]/40 transition-all hover:glow-accent">
-            <div className="w-10 h-10 rounded-lg bg-[#c0c1ff]/20 flex items-center justify-center text-[#c0c1ff]">
-              <FileCheck className="w-5 h-5" />
+          <div className="glass-card rounded-2xl p-7 space-y-4 border border-slate-800 hover:border-slate-700 transition-all">
+            <div className="w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400">
+              <FileCheck className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-[#dae2fd]">PDF & DOCX Support</h3>
-            <p className="text-xs text-[#c7c4d7] leading-relaxed">
-              Native drag-and-drop parsing for Word documents and PDFs with zero data leakage or file corruption.
+            <h3 className="text-base font-bold text-white">Multi-Format Parser</h3>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Drag-and-drop parsing for Word (.docx) and PDF files with structured text extraction and layout validation.
             </p>
           </div>
         </div>

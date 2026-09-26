@@ -1,6 +1,6 @@
 export type NavTab = 'hero' | 'scanner' | 'dashboard' | 'analytics' | 'pricing';
 
-export type ScanStatus = 'Passed' | 'Review' | 'Fixes Needed';
+export type ScanStatus = 'Passed' | 'Review' | 'Fixes Needed' | 'Invalid Document';
 
 export interface UserProfile {
   id: string;
@@ -58,6 +58,9 @@ export interface ScanItem {
   atsScore: number;
   status: ScanStatus;
   summary: string;
+  isResume?: boolean;
+  documentType?: string;
+  rejectionReason?: string;
   matchedKeywords: string[];
   missingKeywords: string[];
   formattingScore?: number;

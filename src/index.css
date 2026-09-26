@@ -1,40 +1,59 @@
 @import "tailwindcss";
 
+:root {
+  --bg-main: #090d16;
+  --bg-surface: #0f172a;
+  --bg-surface-elevated: #1e293b;
+  --border-subtle: rgba(51, 65, 85, 0.6);
+  --border-accent: rgba(59, 130, 246, 0.4);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-primary: #3b82f6;
+  --accent-emerald: #10b981;
+}
+
 @layer utilities {
   .glass-card, .glass-panel {
-    background: rgba(45, 52, 73, 0.6);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(144, 143, 160, 0.2);
-    transition: background-color 0.3s ease, border-color 0.3s ease;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(51, 65, 85, 0.5);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .glass-card:hover {
+    border-color: rgba(99, 102, 241, 0.35);
   }
   
   .light-mode .glass-card,
   .light-mode .glass-panel {
-    background: rgba(241, 245, 249, 0.85) !important;
-    border: 1px solid rgba(203, 213, 225, 0.8) !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02) !important;
   }
 
   .glow-accent {
-    box-shadow: 0 0 15px rgba(128, 131, 255, 0.3);
+    box-shadow: 0 0 20px -4px rgba(59, 130, 246, 0.25);
   }
   .glass-glow-accent {
-    box-shadow: 0 0 20px rgba(192, 193, 255, 0.35);
+    box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.35);
   }
+  
   .upload-dashed {
-    border: 2px dashed #908fa0;
-    border-radius: 12px;
-    transition: all 0.3s ease;
+    border: 2px dashed rgba(100, 116, 139, 0.5);
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.4);
+    transition: all 0.2s ease;
   }
   .upload-dashed:hover {
-    border-color: #c0c1ff;
-    background-color: rgba(45, 52, 73, 0.4);
+    border-color: #3b82f6;
+    background-color: rgba(30, 41, 59, 0.6);
   }
   
   .light-mode .upload-dashed {
-    border-color: #94a3b8 !important;
-    background-color: rgba(248, 250, 252, 0.8) !important;
+    border-color: #cbd5e1 !important;
+    background-color: rgba(248, 250, 252, 0.85) !important;
   }
   .light-mode .upload-dashed:hover {
     border-color: #2563eb !important;
@@ -42,17 +61,21 @@
   }
 
   .gradient-text {
-    background: linear-gradient(to right, #c0c1ff, #d0bcff);
+    background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 50%, #93c5fd 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   
   .light-mode .gradient-text {
-    background: linear-gradient(to right, #1d4ed8, #4338ca) !important;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #2563eb 100%) !important;
     -webkit-background-clip: text !important;
     background-clip: text !important;
     color: transparent !important;
+  }
+
+  .brand-gradient {
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
   }
 }
 
@@ -74,12 +97,13 @@
 
 /* Header & Navbar Light Mode */
 .light-mode header {
-  background-color: rgba(255, 255, 255, 0.9) !important;
-  border-color: rgba(226, 232, 240, 0.8) !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04) !important;
 }
 
 .light-mode nav button {
-  color: #475569 !important;
+  color: #64748b !important;
 }
 
 .light-mode nav button:hover {
@@ -92,34 +116,49 @@
 }
 
 /* Action Buttons & Secondary Elements */
+.light-mode button[class*="bg-slate-800"],
+.light-mode button[class*="bg-\[#1e293b\]"],
 .light-mode button[class*="bg-\[#2d3449\]"] {
-  background-color: #e2e8f0 !important;
+  background-color: #f1f5f9 !important;
   color: #1e293b !important;
   border-color: #cbd5e1 !important;
 }
 
+.light-mode button[class*="bg-slate-800"]:hover,
+.light-mode button[class*="bg-\[#1e293b\]"]:hover,
 .light-mode button[class*="bg-\[#2d3449\]"]:hover {
-  background-color: #cbd5e1 !important;
+  background-color: #e2e8f0 !important;
   color: #0f172a !important;
 }
 
 /* Text Palette Light Mode Overrides */
+.light-mode [class*="text-\[#f1f5f9\]"],
+.light-mode [class*="text-\[#f8fafc\]"],
 .light-mode [class*="text-\[#dae2fd\]"] {
   color: #0f172a !important;
 }
 
+.light-mode [class*="text-\[#94a3b8\]"],
+.light-mode [class*="text-\[#cbd5e1\]"],
 .light-mode [class*="text-\[#c7c4d7\]"] {
   color: #475569 !important;
 }
 
+.light-mode [class*="text-\[#93c5fd\]"],
+.light-mode [class*="text-\[#818cf8\]"],
 .light-mode [class*="text-\[#c0c1ff\]"] {
   color: #2563eb !important;
 }
 
+.light-mode [class*="text-\[#64748b\]"],
 .light-mode [class*="text-\[#908fa0\]"] {
   color: #64748b !important;
 }
 
+.light-mode [class*="bg-\[#090d16\]"],
+.light-mode [class*="bg-\[#0b1326\]"],
+.light-mode [class*="bg-\[#0f172a\]"],
+.light-mode [class*="bg-\[#111827\]"],
 .light-mode [class*="bg-\[#131b2e\]"],
 .light-mode [class*="bg-\[#171f33\]"] {
   background-color: #ffffff !important;
@@ -146,11 +185,11 @@
 }
 
 .light-mode tr:hover {
-  background-color: #f1f5f9 !important;
+  background-color: #f8fafc !important;
 }
 
 .light-mode th {
-  background-color: #f8fafc !important;
+  background-color: #f1f5f9 !important;
   color: #334155 !important;
   border-color: #e2e8f0 !important;
 }
@@ -169,6 +208,7 @@
   color: #0f172a !important;
 }
 
+.light-mode [class*="border-\[\#334155\]"],
 .light-mode [class*="border-\[\#464554\]"] {
   border-color: #e2e8f0 !important;
 }

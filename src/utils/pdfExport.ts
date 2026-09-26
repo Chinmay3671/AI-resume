@@ -43,12 +43,12 @@ export const generateReportPDF = (scan: ScanItem) => {
 
   // Header
   setFont(20, 'bold');
-  doc.setTextColor(128, 131, 255); // #8083ff
-  doc.text('ResuMetrics AI', margin, yPosition);
+  doc.setTextColor(37, 99, 235); // Blue 600
+  doc.text('ResuMetrics', margin, yPosition);
   yPosition += 10;
 
-  doc.setTextColor(192, 193, 255); // #c0c1ff
-  addText('ATS Scan Analysis Report', 14, 'bold');
+  doc.setTextColor(51, 65, 85); // Slate 700
+  addText('ATS Performance & Diagnostics Report', 13, 'bold');
   yPosition += 2;
 
   doc.setTextColor(100, 100, 100);
